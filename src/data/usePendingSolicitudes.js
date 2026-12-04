@@ -30,5 +30,14 @@ export function usePendingSolicitudes(enabled) {
     };
   }, [enabled, refresh]);
 
+  // Número sobre el ícono de la app instalada (Windows/Mac/ChromeOS/iOS;
+  // en Android Chrome no lo muestra y la llamada no hace nada).
+  useEffect(() => {
+    try {
+      if (count > 0) navigator.setAppBadge?.(count)?.catch?.(() => {});
+      else navigator.clearAppBadge?.()?.catch?.(() => {});
+    } catch { /* navegador sin soporte */ }
+  }, [count]);
+
   return { count, refresh };
 }
