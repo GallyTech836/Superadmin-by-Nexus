@@ -43,7 +43,7 @@ export function BrandMark({ size = 28 }) {
  * 3 líneas (☰) que muestra App.jsx. En pantallas chicas (overlay) se
  * dibuja encima del contenido; en grandes empuja el contenido.
  */
-export default function Sidebar({ page, setPage, onLogout, userEmail, onClose, overlay }) {
+export default function Sidebar({ page, setPage, onLogout, userEmail, onClose, overlay, badges = {} }) {
   return (
     <aside
       className="flex h-screen flex-shrink-0 flex-col border-r border-line bg-surface"
@@ -79,6 +79,7 @@ export default function Sidebar({ page, setPage, onLogout, userEmail, onClose, o
             <ul className="space-y-0.5">
               {group.items.map(({ key, label, icon: Icon }) => {
                 const active = page === key;
+                const badge = badges[key] || 0;
                 return (
                   <li key={key}>
                     <button
@@ -94,6 +95,14 @@ export default function Sidebar({ page, setPage, onLogout, userEmail, onClose, o
                       )}
                       <Icon size={16} aria-hidden="true" className={active ? 'text-brand-text' : ''} />
                       {label}
+                      {badge > 0 && (
+                        <span
+                          aria-label={`${badge} pendientes`}
+                          className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-strong px-1.5 text-2xs font-semibold text-white"
+                        >
+                          {badge > 99 ? '99+' : badge}
+                        </span>
+                      )}
                     </button>
                   </li>
                 );

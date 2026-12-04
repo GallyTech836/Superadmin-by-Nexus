@@ -44,7 +44,7 @@ function schedText(schedule = [], closed = 'Cerrado') {
 const bs = (n) => `Bs ${Number(n || 0).toLocaleString('es-BO')}`;
 const typeLabel = (key) => getBusinessTypeLabel(key || 'otro');
 
-export default function SolicitudesPage({ plans, pushActivity, onOpenBusiness }) {
+export default function SolicitudesPage({ plans, pushActivity, onOpenBusiness, onLoaded }) {
   const [filter, setFilter] = useState('pendiente');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,6 +56,7 @@ export default function SolicitudesPage({ plans, pushActivity, onOpenBusiness })
     setError('');
     try {
       setItems(await listSolicitudes(filter));
+      onLoaded?.(); // actualiza el circulito del menú
     } catch (err) {
       setError(err.message);
     } finally {

@@ -6,6 +6,7 @@ import { useBusinesses } from './data/useBusinesses';
 import { useActivity } from './data/useActivity';
 import { usePlatformStats } from './data/usePlatformStats';
 import { usePlans } from './data/usePlans';
+import { usePendingSolicitudes } from './data/usePendingSolicitudes';
 import Sidebar, { BrandMark } from './components/Sidebar';
 import { PageSkeleton } from './components/common';
 import DashboardPage from './pages/DashboardPage';
@@ -30,6 +31,7 @@ function App() {
   const { activity, pushActivity } = useActivity();
   const platformStats = usePlatformStats();
   const { plans, createPlan, updatePlan: updatePlanDef, deletePlan, setPlanActive, seedLaunchPlans } = usePlans();
+  const { count: pendientes, refresh: refreshPendientes } = usePendingSolicitudes(!!user);
 
   // Menú lateral: se cierra con X y se abre con ☰ (se recuerda la elección).
   // En pantallas chicas se muestra encima del contenido y se cierra solo al
@@ -68,7 +70,7 @@ function App() {
   const pages = {
     dashboard: <DashboardPage businesses={businesses} plans={plans} platformStats={platformStats} onOpenBusiness={openBusiness} onGoTo={goTo} />,
     negocios: <NegociosPage key={focus ? `${focus.id}:${focus.tab}` : 'list'} focus={focus} onFocusDone={() => setFocus(null)} businesses={businesses} plans={plans} activity={activity} updateStatus={updateStatus} updatePlan={updatePlan} updateInfo={updateInfo} updateSubscriptionEnd={updateSubscriptionEnd} updateOverrides={updateOverrides} updateTrial={updateTrial} updateTerminology={updateTerminology} updateAddons={updateAddons} updateBookingForm={updateBookingForm} pushActivity={pushActivity} />,
-    solicitudes: <SolicitudesPage plans={plans} pushActivity={pushActivity} onOpenBusiness={(id) => openBusiness(id)} />,
+    solicitudes: <SolicitudesPage plans={plans} pushActivity={pushActivity} onOpenBusiness={(id) => openBusiness(id)} onLoaded={refreshPendientes} />,
     administradores: <AdminsPage businesses={businesses} />,
     suscripciones: <SubscriptionsPage businesses={businesses} plans={plans} updatePlan={updatePlan} updateSubscriptionEnd={updateSubscriptionEnd} pushActivity={pushActivity} />,
     planes: <PlansPage plans={plans} businesses={businesses} createPlan={createPlan} updatePlan={updatePlanDef} deletePlan={deletePlan} setPlanActive={setPlanActive} seedLaunchPlans={seedLaunchPlans} pushActivity={pushActivity} />,
@@ -82,7 +84,7 @@ function App() {
         <div onClick={() => setMenu(false)} style={{ position: 'fixed', inset: 0, zIndex: 30, background: 'rgba(5, 6, 8, 0.72)' }} />
       )}
       {menuOpen && (
-        <Sidebar page={page} setPage={goTo} onLogout={logout} userEmail={user.email} onClose={() => setMenu(false)} overlay={small} />
+        <Sidebar page={page} setPage={goTo} onLogout={logout} userEmail={user.email} onClose={() => setMenu(false)} overlay={small} badges={{ solicitudes: pendientes }} />
       )}
       <main className="min-w-0 flex-1 overflow-y-auto">
         {!menuOpen && (
@@ -90,10 +92,13 @@ function App() {
             <button
               type="button"
               onClick={() => setMenu(true)}
-              aria-label="Abrir menú"
-              className="-ml-1.5 rounded-md p-1.5 text-muted hover:bg-raised hover:text-fg"
+              aria-label={pendientes ? `Abrir menú (${pendientes} solicitudes pendientes)` : 'Abrir menú'}
+              className="relative -ml-1.5 rounded-md p-1.5 text-muted hover:bg-raised hover:text-fg"
             >
               <Menu size={18} />
+              {pendientes > 0 && (
+                <span aria-hidden="true" className="absolute top-1 right-1 h-2 w-2 rounded-full bg-brand ring-2 ring-canvas" />
+              )}
             </button>
             <BrandMark size={22} />
             <span className="text-sm font-semibold text-fg">Nexus</span>
