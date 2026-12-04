@@ -22,11 +22,28 @@ const LoadingScreen = (
   <div style={{ background: 'var(--color-canvas)', width: '100vw', height: '100vh' }} />
 );
 
+const PAGES = ['dashboard', 'negocios', 'solicitudes', 'administradores', 'suscripciones', 'planes', 'actividad', 'configuracion'];
+
+// Sección pedida en la URL por una notificación push:
+// ?page=solicitudes  ·  ?page=negocios&negocio=slug
+function readDeepLink() {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const page = PAGES.includes(q.get('page')) ? q.get('page') : null;
+    const negocio = q.get('negocio') || null;
+    if (page || negocio) window.history.replaceState(null, '', window.location.pathname);
+    return { page, negocio };
+  } catch {
+    return { page: null, negocio: null };
+  }
+}
+const deepLink = readDeepLink();
+
 function App() {
   const { user, loading, error, login, logout } = useSuperAdminAuth();
-  const [page, setPage] = useState('dashboard');
-  // Negocio a abrir al llegar a "Negocios" desde un atajo del Resumen.
-  const [focus, setFocus] = useState(null); // { id, tab } | null
+  const [page, setPage] = useState(deepLink.negocio ? 'negocios' : (deepLink.page || 'dashboard'));
+  // Negocio a abrir al llegar a "Negocios" desde un atajo del Resumen o un push.
+  const [focus, setFocus] = useState(deepLink.negocio ? { id: deepLink.negocio, tab: 'resumen' } : null); // { id, tab } | null
   const { businesses, loading: loadingBiz, updateStatus, updatePlan, updateInfo, updateSubscriptionEnd, updateOverrides, updateTrial, updateTerminology, updateAddons, updateBookingForm } = useBusinesses();
   const { activity, pushActivity } = useActivity();
   const platformStats = usePlatformStats();
