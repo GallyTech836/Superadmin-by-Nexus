@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { collectionGroup, getDocs, getCountFromServer, getAggregateFromServer, query, where, sum } from 'firebase/firestore';
+import { collectionGroup, getCountFromServer, getAggregateFromServer, query, where, sum } from 'firebase/firestore';
 import { db } from '../firebase/config';
 
 function monthRange(date = new Date()) {
@@ -10,16 +10,12 @@ function monthRange(date = new Date()) {
   return { start: `${y}-${pad(m + 1)}-01`, end: `${y}-${pad(m + 1)}-${pad(last)}`, label: `${y}-${pad(m + 1)}` };
 }
 
-// Conteo barato con agregación de servidor; si falla (reglas/índices), cae
-// a getDocs para no dejar el dashboard vacío.
+// Conteo barato con agregación de servidor (1 lectura por cada 1.000 documentos).
 async function safeCount(q) {
-  try {
-    const snap = await getCountFromServer(q);
-    return snap.data().count;
-  } catch {
-    const snap = await getDocs(q);
-    return snap.size;
-  }
+  // Sin respaldo con getDocs: si el conteo falla, leería TODOS los documentos
+  // (con cuota agotada o sin índice, eso eran miles de lecturas de golpe).
+  const snap = await getCountFromServer(q);
+  return snap.data().count;
 }
 
 /**

@@ -1,17 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
-import { collection, doc, onSnapshot, getCountFromServer, getDocs } from 'firebase/firestore';
+import { collection, doc, onSnapshot, getCountFromServer } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { usagePeriodKey } from '../shared/capabilityModel';
 
 async function countCollection(ref) {
-  try {
-    const snap = await getCountFromServer(ref);
-    return snap.data().count;
-  } catch {
-    // Fallback si las reglas no permiten agregaciones.
-    const snap = await getDocs(ref);
-    return snap.size;
-  }
+  // Sin respaldo con getDocs: si el conteo falla, leería TODOS los documentos
+  // (con cuota agotada o sin índice, eso eran miles de lecturas de golpe).
+  const snap = await getCountFromServer(ref);
+  return snap.data().count;
 }
 
 /**
