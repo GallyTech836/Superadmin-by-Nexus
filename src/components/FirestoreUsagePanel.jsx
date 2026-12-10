@@ -4,7 +4,7 @@
 // La cuota se reinicia a medianoche hora del Pacífico (03:00 o 04:00 en Bolivia).
 
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, ExternalLink } from 'lucide-react';
 import { Panel, Button, Badge, Notice } from './common';
 import { getFirestoreUsage } from '../data/superadminApi';
 
@@ -19,6 +19,7 @@ const LEVEL = {
   critico: { tone: 'bad', label: 'Cerca del límite', bar: 'bg-bad' },
 };
 const REFRESH_MS = 5 * 60 * 1000;
+const CONSOLE_USAGE_URL = 'https://console.firebase.google.com/project/gally-flow/usage';
 
 const fmt = (n) => Number(n || 0).toLocaleString('es-BO');
 const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' }) : '—');
@@ -26,6 +27,7 @@ const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString('es-BO', { hour: '
 export default function FirestoreUsagePanel() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [sinBlaze, setSinBlaze] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const load = useCallback(async (force = false) => {
@@ -33,7 +35,9 @@ export default function FirestoreUsagePanel() {
     setError('');
     try {
       setData(await getFirestoreUsage(force));
+      setSinBlaze(false);
     } catch (err) {
+      setSinBlaze(err.code === 'BILLING_REQUIRED');
       setError(err.message || 'No se pudo leer el uso de Firestore.');
     } finally {
       setLoading(false);
@@ -61,7 +65,15 @@ export default function FirestoreUsagePanel() {
         </div>
       )}
     >
-      {error && (
+      {error && sinBlaze && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted">Con el plan gratis, Google no deja leer el uso desde aquí. Míralo en la consola de Firebase.</p>
+          <Button size="sm" variant="secondary" icon={ExternalLink} onClick={() => window.open(CONSOLE_USAGE_URL, '_blank', 'noopener')}>
+            Ver uso en Firebase
+          </Button>
+        </div>
+      )}
+      {error && !sinBlaze && (
         <Notice tone="warn" title="No se pudo leer el uso">
           <p>{error}</p>
         </Notice>
