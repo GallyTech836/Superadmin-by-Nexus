@@ -123,3 +123,12 @@ export async function deleteBusiness(negocioId, { days, confirm }) {
 export async function cancelBusinessDeletion(negocioId) {
   return request(`/negocios/${encodeURIComponent(negocioId)}/eliminar`, { method: 'DELETE' });
 }
+
+/**
+ * Uso de Firestore de hoy (Cloud Monitoring) contra el límite gratis:
+ * { since, resetsAt, updatedAt, level, reads|writes|deletes: { total, limit, pct, level } }.
+ * `force` pide datos nuevos en vez de los guardados 5 min en el backend.
+ */
+export async function getFirestoreUsage(force = false) {
+  return request(`/firestore-uso${force ? '?refresh=1' : ''}`);
+}

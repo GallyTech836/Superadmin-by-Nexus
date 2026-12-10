@@ -5,6 +5,7 @@ import {
 } from '../components/common';
 import { monthlyPrice } from '../data/planFeatures';
 import { computeMonthlyTotal } from '../shared/capabilityModel';
+import FirestoreUsagePanel from '../components/FirestoreUsagePanel';
 
 // Complementos contratados (profesionales extra, WhatsApp): siempre mensuales.
 function addonsMonthly(plan, addons) {
@@ -175,6 +176,8 @@ export default function DashboardPage({ businesses, plans, platformStats, onOpen
           <StripItem label="Facturación de negocios" value={fmtMoney(platformStats.periodRevenue)} title="Suma de citas completadas en el mes" />
         </dl>
       </section>
+
+      <FirestoreUsagePanel />
 
       {platformStats.error && (
         <Notice
